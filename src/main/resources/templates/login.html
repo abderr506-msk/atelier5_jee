@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Registre scolaire</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<main class="connexion carte">
+    <p class="marque">Registre scolaire</p>
+    <h1>Connexion</h1>
+    <p class="erreur" role="alert" th:if="${param.error}">Identifiant ou mot de passe incorrect.</p>
+    <p class="message" role="status" th:if="${param.logout}">Vous êtes déconnecté.</p>
+    <form class="champs" method="post" th:action="@{/login}">
+        <label>Identifiant<input name="username" autocomplete="username" required></label>
+        <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit">Se connecter</button>
+    </form>
+</main>
+</body>
+</html>

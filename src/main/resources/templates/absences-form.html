@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Absences · Registre scolaire</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: barre}"></header>
+<main class="conteneur">
+    <h1 th:text="${id == null} ? 'Nouvelle absence' : 'Modifier une absence'"></h1>
+    <p th:if="${#lists.isEmpty(etudiants)}">Inscrivez d’abord un étudiant pour enregistrer une absence.</p>
+    <form class="carte champs edition" method="post" th:object="${saisie}"
+          th:action="${id == null} ? @{/absences} : @{/absences/{id}/modifier(id=${id})}" th:unless="${#lists.isEmpty(etudiants)}">
+        <div>
+            <label for="date">Date</label>
+            <input type="date" th:field="*{date}" required>
+            <p class="erreur champ-erreur" th:if="${#fields.hasErrors('date')}">Indiquez une date valide.</p>
+        </div>
+        <div>
+            <label for="etudiant">Étudiant</label>
+            <select id="etudiant" name="etudiant" required>
+                <option value="">Choisir un étudiant</option>
+                <option th:each="e : ${etudiants}" th:value="${e.id}"
+                        th:selected="${saisie.etudiant != null and saisie.etudiant.id == e.id}"
+                        th:text="${e.prenom + ' ' + e.nom + ' (' + e.classe + ')'}"></option>
+            </select>
+            <p class="erreur champ-erreur" th:if="${#fields.hasErrors('etudiant')}">Sélectionnez un étudiant valide.</p>
+        </div>
+        <div>
+            <label for="motif">Motif (facultatif)</label>
+            <textarea th:field="*{motif}" maxlength="200" rows="3"></textarea>
+            <p class="erreur champ-erreur" th:if="${#fields.hasErrors('motif')}">Le motif doit contenir au maximum 200 caractères.</p>
+        </div>
+        <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/absences}">Annuler</a>
+        </div>
+    </form>
+    <a th:if="${#lists.isEmpty(etudiants)}" th:href="@{/absences}">Retour aux absences</a>
+</main>
+</body>
+</html>

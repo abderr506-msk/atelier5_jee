@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Étudiants · Registre scolaire</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: barre}"></header>
+<main class="conteneur">
+    <div class="titre">
+        <h1>Étudiants</h1>
+        <a class="bouton" th:href="@{/etudiants/nouveau}" sec:authorize="hasRole('ADMIN')">Nouvel étudiant</a>
+    </div>
+    <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="erreur" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
+    
+    <div class="carte tableau">
+        <table>
+            <thead><tr><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Classe</th><th scope="col" sec:authorize="hasRole('ADMIN')">Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="e : ${elements}">
+                    <td th:text="${e.nom}"></td>
+                    <td th:text="${e.prenom}"></td>
+                    <td th:text="${e.classe}"></td>
+                    <td sec:authorize="hasRole('ADMIN')">
+                        <div class="actions">
+                            <a th:href="@{/etudiants/{id}/modifier(id=${e.id})}">Modifier</a>
+                            <form method="post" th:action="@{/etudiants/{id}/supprimer(id=${e.id})}" sec:authorize="hasRole('ADMIN')"
+                                  onsubmit="return confirm('Confirmer la suppression ?')">
+                                <button class="danger" type="submit">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="vide" th:if="${#lists.isEmpty(elements)}">Aucun étudiant inscrit.</p>
+    </div>
+</main>
+</body>
+</html>

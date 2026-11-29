@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Absences · Registre scolaire</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: barre}"></header>
+<main class="conteneur">
+    <div class="titre">
+        <h1>Absences</h1>
+        <a class="bouton" th:href="@{/absences/nouveau}" th:unless="${sansEtudiants}">Nouvelle absence</a>
+    </div>
+    <p class="message" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="erreur" role="alert" th:if="${erreur}" th:text="${erreur}"></p>
+    <p th:if="${sansEtudiants}">Un étudiant doit être inscrit avant de pouvoir enregistrer une absence.</p>
+    <div class="carte tableau">
+        <table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Étudiant</th><th scope="col">Classe</th><th scope="col">Motif</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="e : ${elements}">
+                    <td th:text="${#temporals.format(e.date, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${e.etudiant.prenom + ' ' + e.etudiant.nom}"></td>
+                    <td th:text="${e.etudiant.classe}"></td>
+                    <td th:text="${#strings.isEmpty(e.motif) ? '—' : e.motif}"></td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/absences/{id}/modifier(id=${e.id})}">Modifier</a>
+                            <form method="post" th:action="@{/absences/{id}/supprimer(id=${e.id})}" sec:authorize="hasRole('ADMIN')"
+                                  onsubmit="return confirm('Confirmer la suppression ?')">
+                                <button class="danger" type="submit">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="vide" th:if="${#lists.isEmpty(elements)}">Aucune absence enregistrée.</p>
+    </div>
+</main>
+</body>
+</html>

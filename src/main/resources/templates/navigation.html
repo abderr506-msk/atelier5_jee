@@ -1,0 +1,12 @@
+<header class="barre" th:fragment="barre" xmlns:th="http://www.thymeleaf.org">
+    <div class="conteneur navigation">
+        <a class="marque" th:href="@{/}">Registre scolaire</a>
+        <nav aria-label="Navigation principale">
+            <a th:href="@{/etudiants}">Étudiants</a>
+            <a th:href="@{/absences}">Absences</a>
+        </nav>
+        <form method="post" th:action="@{/logout}">
+            <button class="secondaire" type="submit">Déconnexion</button>
+        </form>
+    </div>
+</header>
