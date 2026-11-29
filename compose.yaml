@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: absences
+      POSTGRES_USER: atelier
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-atelier-db}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atelier -d absences"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/absences
+      DB_PASSWORD: ${DB_PASSWORD:-atelier-db}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      PROF_PASSWORD: ${PROF_PASSWORD:-prof123}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres-data:
